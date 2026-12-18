@@ -1,87 +1,89 @@
-# SozzaShop Studio
+# Máquina de conteúdo — Gerador de artes Sozza
 
-Aplicação web para planejar, gerar, editar e exportar conteúdos de Instagram alinhados à identidade da SozzaShop.
+Ferramenta que transforma um briefing em artes prontas para o Instagram da [@_sozzashop](https://www.instagram.com/_sozzashop/): carrossel, post estático, stories ou capa de reels. Você cola o briefing, escolhe o formato, responde às perguntas que faltarem e baixa as imagens em PNG (ou tudo num `.zip` com a legenda), seguindo o `design.md`.
 
-> A referência `claude.ai/artifact/...` não estava acessível durante a implementação. Este projeto é uma implementação funcional baseada no `design.md` fornecido na conversa, não uma cópia pixel a pixel verificada do Artifact original.
+Este repositório é a mesma página do artefato "Gerador de artes Sozza" criado no claude.ai, adaptada para rodar fora dele. O visual, os modelos e as regras são os mesmos. Mudou só a ligação com o Claude: no claude.ai a página usa as capacidades do artefato, e aqui usa um servidor Node com a API da Anthropic.
 
-## Funcionalidades
+## O que tem
 
-- Criação de carrosséis e sequências de Stories.
-- Briefing com tema, objetivo, quantidade de telas, estilo de capa, variante visual, informações obrigatórias, CTA e hashtags.
-- Geração textual com Claude via API da Anthropic, quando configurada.
-- Geração local por modelos de conteúdo quando a API não está configurada ou não responde.
-- Pré-visualização dos formatos 4:5 e 9:16.
-- Edição individual de selo, título, texto e itens visuais.
-- Adição, duplicação, remoção e reordenação de telas.
-- Edição e cópia da legenda.
-- Exportação da tela atual em PNG e do conjunto em ZIP, incluindo legenda.
-- Biblioteca local para salvar, abrir, duplicar, buscar e excluir projetos.
-- Editor de `design.md`, importação de outro Markdown, leitura dos tokens de cor e download do arquivo.
-- Persistência local no navegador por `localStorage`.
+- **Formatos:** carrossel (1080×1350), post estático, stories (1080×1920) e capa de reels.
+- **Capas:**
+  - 10 estilos: tipografia gigante, card de prévia, pergunta com marca-texto, mockup dominante, split, número em destaque, notificação, checklist, colagem e clássica.
+  - Grade com prévia de cada estilo.
+  - Rotação automática, que não repete as 2 últimas capas.
+- **Telas de conteúdo:**
+  - Padrão (cards, checks, etiquetas ou celular).
+  - Contraste, lista numerada, planos e linha do tempo.
+- **CTA:** padrão ou centrado.
+- **Stories:**
+  - 10 modelos de tela cheia.
+  - Exemplo pronto com 8 stories.
+  - Guia da área segura.
+- **Perguntas antes de gerar:** o Claude pergunta o que falta no briefing em vez de inventar fatos.
+- **Ajustes:** em texto livre ou troca do estilo da capa depois de gerar.
+- **Download:** de cada PNG ou de tudo em `.zip`, com a legenda. Há também o botão **Limpar briefing e artes**.
+- **design.md editável na própria página:** as cores e a fonte do bloco `tokens` vão direto para as imagens.
 
-## Requisitos
+## Rodar
 
-- Node.js 20 ou superior.
-- npm.
-- Para geração com IA: chave de API da Anthropic e um identificador de modelo habilitado na sua conta.
-
-## Instalação
+Requisitos: Node.js 20 ou mais novo e uma chave da [API da Anthropic](https://console.anthropic.com).
 
 ```bash
 npm install
+cp .env.example .env   # preencha ANTHROPIC_API_KEY
+npm start
 ```
 
-## Executar localmente
+Abra http://localhost:3000.
 
-```bash
-npm run dev
-```
+Use `npm run dev` para reiniciar o servidor sozinho quando editar `server.js`.
 
-O Vite inicia a interface e encaminha `/api` para o servidor local na porta `3001`. Sem configuração da Anthropic, o Studio continua funcionando com os modelos locais de conteúdo.
+Sem a chave, a página abre normalmente: dá para ver as prévias dos estilos e o exemplo de stories. Só a geração pede a chave.
 
-## Habilitar geração com Claude
+## Configuração (`.env`)
 
-1. Copie `.env.example` para `.env`.
-2. Preencha `ANTHROPIC_API_KEY` com sua chave.
-3. Preencha `CLAUDE_MODEL` com o identificador de modelo disponível na sua conta Anthropic.
-4. Reinicie `npm run dev`.
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Chave da API. Fica só no servidor e nunca vai para o navegador. | obrigatória para gerar |
+| `CLAUDE_MODEL` | Modelo usado na geração | `claude-sonnet-5-5` |
+| `CLAUDE_MAX_TOKENS` | Limite de tokens da resposta | `8000` |
+| `PORT` | Porta do servidor | `3000` |
 
-A chave fica no servidor Node e não é enviada ao navegador.
+## design.md
 
-## Build da interface
-
-```bash
-npm run build
-npm run preview
-```
-
-O build acima gera a interface estática em `dist/`. Para manter a geração com Claude em produção, hospede também `server.js` e configure o servidor web para encaminhar as requisições `/api/*` para o Node na porta configurada. Não exponha o servidor de geração publicamente sem adicionar autenticação, limites de uso e proteção contra abuso.
-
-## Persistência
-
-Os projetos e a versão editada de `design.md` são salvos no `localStorage` do navegador. Isso significa que a biblioteca fica no mesmo navegador e dispositivo; ainda não existe banco de dados, login ou sincronização entre usuários.
-
-## Exportação
-
-- PNG atual: exporta a tela selecionada em alta resolução.
-- Exportar tudo: cria um ZIP com os PNGs de todas as telas e um arquivo `legenda.txt`.
-
-As artes são renderizadas por HTML/CSS com componentes visuais. Esta versão não gera fotografias ou imagens rasterizadas por um serviço de geração de imagens.
+O arquivo `design.md` da raiz é o padrão da página:
+- **Mudar o padrão de todo mundo:** edite o arquivo e recarregue a página.
+- **Mudar só no seu navegador:** use o painel "design.md" da própria página e clique em "Salvar design.md". Essa versão fica no `localStorage` e vale até você clicar em "Voltar ao padrão".
 
 ## Estrutura
 
 ```text
-sozzashop-studio/
-├── design.md
-├── server.js
-├── vite.config.js
-├── index.html
-├── package.json
+├── design.md             diretrizes padrão (marca, cores, voz, catálogo de capas)
+├── server.js             servidor Express: entrega a página e chama o Claude em /api/generate
+├── public/
+│   ├── index.html        a página do gerador (igual ao artefato)
+│   ├── story.js          modelos de stories
+│   ├── story.css
+│   └── claude-shim.js    substitui as capacidades do claude.ai (gerar, baixar, salvar)
 ├── .env.example
-└── src/
-    ├── App.jsx
-    ├── index.css
-    ├── main.jsx
-    └── lib/
-        └── content.js
+└── package.json
 ```
+
+## Como funciona a troca do claude.ai pelo servidor
+
+No claude.ai, a página chama `claude.use('sample')`, `claude.use('downloads')` e `claude.use('db')`. O `claude-shim.js` recria essas três funções:
+
+- **`sample`:** manda o prompt para `POST /api/generate`, que chama o Claude e devolve o JSON das artes.
+- **`downloads`:** baixa o arquivo direto no navegador.
+- **`db`:** fica desligado, então o design.md editado é salvo no `localStorage`.
+
+Para atualizar a partir de uma nova versão do artefato:
+1. Copie `index.html`, `story.js` e `story.css` do artefato para `public/`.
+2. Mantenha a linha `<script src="claude-shim.js"></script>` antes de `story.js`.
+3. Mantenha as mensagens `not_configured` e `offline` em `errMsg`.
+
+## Publicar
+
+Hospede como um app Node que roda `npm start`, em serviços como Render, Railway ou Fly.io, e configure as variáveis do `.env` no painel do serviço.
+
+A geração gasta créditos da sua conta Anthropic. Antes de deixar o endereço público, coloque login ou outra proteção na frente.
